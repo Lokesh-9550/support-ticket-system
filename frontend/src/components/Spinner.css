@@ -1,0 +1,35 @@
+.spinner {
+  display: inline-block;
+  border-style: solid;
+  border-color: var(--primary-200);
+  border-top-color: var(--primary-600);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+/* Inherit a sensible contrast when placed on a primary button. */
+.btn-primary .spinner,
+.btn-danger .spinner {
+  border-color: rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+}
+
+.page-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-6);
+  color: var(--text-muted);
+}
+
+.page-loader--full {
+  min-height: 100vh;
+}
+
+.page-loader__label {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+}

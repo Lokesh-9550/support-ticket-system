@@ -1,0 +1,119 @@
+# Support Ticket System — full stack in one command:
+#
+#     docker compose up --build
+#
+# Then open:
+#   • http://localhost:3000        the app (React SPA)
+#   • http://localhost:8000/api/docs/   interactive API docs (Swagger)
+#   • http://localhost:8025        Mailhog — see notification emails
+#
+# Demo logins (password: demo12345):
+#   admin@acme.test · agent@acme.test · customer@acme.test
+#
+# Services: postgres, redis, mailhog, Django API (gunicorn), a Celery worker,
+# a Celery beat scheduler, and an nginx-served frontend.
+
+x-backend-env: &backend-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-insecure-change-me}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+  CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS:-True}
+  POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
+  POSTGRES_USER: ${POSTGRES_USER:-helpdesk}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helpdesk}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
+  EMAIL_HOST: mailhog
+  EMAIL_PORT: "1025"
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Helpdesk <no-reply@helpdesk.test>}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+  SLA_ESCALATION_HOURS: ${SLA_ESCALATION_HOURS:-24}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-helpdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helpdesk}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-helpdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "8025:8025"   # web UI
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    command: ["./entrypoint.sh"]
+    environment: *backend-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/api/health/').status==200 else sys.exit(1)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "config", "worker", "--loglevel=info"]
+    environment: *backend-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+  beat:
+    build: ./backend
+    command: ["celery", "-A", "config", "beat", "--loglevel=info"]
+    environment: *backend-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

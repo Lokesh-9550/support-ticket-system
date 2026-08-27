@@ -1,0 +1,82 @@
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  transition: box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stat-card__label {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  color: var(--primary-600);
+  background: var(--primary-50);
+}
+
+.stat-card__value {
+  font-size: var(--text-3xl);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.stat-card__hint {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.stat-card__skeleton {
+  height: 2.25rem;
+  width: 55%;
+  margin-block: 0.15rem;
+  border-radius: var(--radius);
+}
+
+/* accent tints for the icon chip */
+.stat-card[data-accent='blue'] .stat-card__icon {
+  color: var(--info);
+  background: var(--info-bg);
+}
+.stat-card[data-accent='green'] .stat-card__icon {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.stat-card[data-accent='amber'] .stat-card__icon {
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+.stat-card[data-accent='red'] .stat-card__icon {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.stat-card[data-accent='slate'] .stat-card__icon {
+  color: var(--slate-600);
+  background: var(--slate-100);
+}

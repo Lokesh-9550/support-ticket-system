@@ -1,0 +1,58 @@
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.dash-charts {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-4);
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Explicit height so recharts' ResponsiveContainer can measure itself. */
+.chart-body {
+  height: 340px;
+}
+
+.dash-empty {
+  padding: var(--space-6);
+}
+
+/* custom chart tooltip */
+.chart-tooltip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+}
+.chart-tooltip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chart-tooltip__name {
+  color: var(--text-muted);
+}
+.chart-tooltip__value {
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .dash-charts {
+    grid-template-columns: 1fr;
+  }
+}
